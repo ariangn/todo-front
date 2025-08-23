@@ -3,6 +3,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { XIcon, Pencil } from "lucide-react"
 import { DeleteTodoDialog } from "./delete-todo-dialog"
 import { EditTodoDialog } from "./edit-todo-dialog"
+import { toggleTodoStatus } from "@/utils/todoService"
 import type { Todo } from "@/utils/todoService"
 
 interface TodoCardProps {
@@ -11,6 +12,16 @@ interface TodoCardProps {
 }
 
 export function TodoCard({ todo, refreshTodos }: TodoCardProps) {
+  const handleToggleStatus = async (checked: boolean) => {
+    try {
+      await toggleTodoStatus(todo.id)
+      refreshTodos()
+      console.log(`Task ${checked ? 'completed' : 'marked as incomplete'}`)
+    } catch (error) {
+      console.error('Failed to toggle task status:', error)
+    }
+  }
+
   return (
     <Card className="hover:shadow-md transition-shadow relative">
       <CardContent className="p-4">
@@ -18,8 +29,7 @@ export function TodoCard({ todo, refreshTodos }: TodoCardProps) {
           <div className="flex-shrink-0">
             <Checkbox 
               checked={!!todo.completed_at}
-              // TODO: Implement toggle logic
-              onCheckedChange={() => {}}
+              onCheckedChange={handleToggleStatus}
             />
           </div>
 
