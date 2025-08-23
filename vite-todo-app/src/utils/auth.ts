@@ -107,16 +107,16 @@ export const logout = (): void => {
 
 // API helper with auth header
 export const apiRequest = async (url: string, options: RequestInit = {}): Promise<Response> => {
-  const token = getToken();
+  const token = getToken()
   
   const headers = {
     'Content-Type': 'application/json',
     ...(token && { Authorization: `Bearer ${token}` }),
     ...options.headers,
-  };
+  }
 
   return fetch(`${API_BASE_URL}${url}`, {
     ...options,
     headers,
-  });
-};
+  })
+}

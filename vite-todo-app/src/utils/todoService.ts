@@ -60,7 +60,7 @@ export const getTodos = async (filters?: TodoFilters): Promise<Todo[]> => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}))
-    throw new Error(errorData.error || 'Failed to fetch todos')
+    throw new Error(errorData.error || `Failed to fetch todos (${response.status})`)
   }
 
   return response.json()

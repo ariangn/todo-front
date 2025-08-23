@@ -27,19 +27,19 @@ import { z } from "zod"
 const createTodoSchema = z.object({
   title: z.string().min(1, "Title is required").max(50, "Title must be 50 characters or less"),
   details: z.string().max(200, "Details must be 200 characters or less").optional(),
-  due_date: z.string().min(1, "Due date is required").refine((date) => {
-    const selectedDate = new Date(date)
-    const today = new Date()
-    today.setHours(0, 0, 0, 0) // reset time to start of day for fair comparison
-    return selectedDate >= today
-  }, "Due date must not be in the past")
+  due_date: z.string().min(1, "Due date is required").refine((dateTime) => {
+    const selectedDateTime = new Date(dateTime)
+    const now = new Date()
+    return selectedDateTime > now
+  }, "Due date and time must be in the future")
 })
 
 type CreateTodoFormData = z.infer<typeof createTodoSchema>
 
-export function CreateTodoDialog() {
+export function CreateTodoDialog({ refreshTodos }: { refreshTodos: () => void }) {
   const [open, setOpen] = useState(false)
   const [date, setDate] = useState<Date | undefined>(undefined)
+  const [time, setTime] = useState('10:30:00')
   const [title, setTitle] = useState('')
   const [details, setDetails] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -54,10 +54,15 @@ export function CreateTodoDialog() {
         return false
       }
 
+      // Create a Date object with the selected date and time
+      const [year, month, day] = date.toISOString().split('T')[0].split('-')
+      const [hours, minutes, seconds] = time.split(':')
+      const selectedDateTime = new Date(parseInt(year), parseInt(month) - 1, parseInt(day), parseInt(hours), parseInt(minutes), parseInt(seconds))
+      
       const formData: CreateTodoFormData = {
         title: title.trim(),
         details: details.trim() || undefined,
-        due_date: date.toISOString().split('T')[0]
+        due_date: selectedDateTime.toISOString()
       }
       
       createTodoSchema.parse(formData)
@@ -88,12 +93,14 @@ export function CreateTodoDialog() {
     setError('')
 
     try {
-      // format date to YYYY-MM-DD
-      const dueDate = date ? date.toISOString().split('T')[0] : ''
+      // Create a Date object with the selected date and time, then convert to ISO string
+      const [year, month, day] = date!.toISOString().split('T')[0].split('-')
+      const [hours, minutes, seconds] = time.split(':')
+      const selectedDateTime = new Date(parseInt(year), parseInt(month) - 1, parseInt(day), parseInt(hours), parseInt(minutes), parseInt(seconds))
       
       const todoData: CreateTodoRequest = {
         title: title.trim(),
-        due_date: dueDate
+        due_date: selectedDateTime.toISOString()
       }
       
       // only include body if details are provided
@@ -107,8 +114,12 @@ export function CreateTodoDialog() {
       setTitle('')
       setDetails('')
       setDate(undefined)
+      setTime('10:30:00')
       setDialogOpen(false)
       setValidationErrors({})
+      
+      // refresh the todos list
+      refreshTodos()
       
       console.log('Task created successfully')
       
@@ -128,6 +139,7 @@ export function CreateTodoDialog() {
       setTitle('')
       setDetails('')
       setDate(undefined)
+      setTime('10:30:00')
       setValidationErrors({})
       setError('')
     }
@@ -218,7 +230,8 @@ export function CreateTodoDialog() {
                     type="time"
                     id="time-picker"
                     step="1"
-                    defaultValue="10:30:00"
+                    value={time}
+                    onChange={(e) => setTime(e.target.value)}
                     className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
                     disabled={isLoading}
                   />

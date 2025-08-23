@@ -1,0 +1,75 @@
+import { Card, CardContent, CardTitle, CardDescription } from "@/components/ui/card"
+import { Checkbox } from "@/components/ui/checkbox"
+import { XIcon, Pencil } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import type { Todo } from "@/utils/todoService"
+
+interface TodoCardProps {
+  todo: Todo
+}
+
+export function TodoCard({ todo }: TodoCardProps) {
+  return (
+    <Card className="hover:shadow-md transition-shadow relative">
+      <CardContent className="p-4">
+        <div className="flex items-center gap-4">
+          <div className="flex-shrink-0">
+            <Checkbox 
+              checked={!!todo.completed_at}
+              // TODO: Implement toggle logic
+              onCheckedChange={() => {}}
+            />
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <div className="flex items-start justify-between">
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <CardTitle className={`text-lg font-semibold ${todo.completed_at ? 'line-through text-gray-500' : 'text-gray-900'}`}>
+                    {todo.title}
+                  </CardTitle>
+                  {/* edit button */}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 w-6 p-0 hover:bg-gray-100"
+                    // TODO: Implement edit logic
+                    onClick={() => {}}
+                  >
+                    <Pencil className="h-3 w-3" />
+                  </Button>
+                </div>
+                {todo.body && (
+                  <CardDescription className={`mt-2 text-sm ${todo.completed_at ? 'line-through text-gray-400' : 'text-gray-600'}`}>
+                    {todo.body}
+                  </CardDescription>
+                )}
+                <div className="flex gap-4 mt-3 text-xs text-gray-500">
+                  {todo.due_date && (
+                    <span className="flex items-center gap-1">
+                      <span className="font-medium">Due:</span>
+                      {new Date(todo.due_date).toLocaleDateString()} {new Date(todo.due_date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  )}
+                  <span className="flex items-center gap-1">
+                    <span className="font-medium">Created:</span>
+                    {new Date(todo.created_at).toLocaleDateString()} {new Date(todo.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+
+      {/* delete button */}
+      <div
+        className="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-2 right-2 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 h-8 w-8 flex items-center justify-center"
+        // TODO: Implement delete logic
+        onClick={() => {}}
+      >
+        <XIcon className="h-4 w-4" />
+      </div>
+    </Card>
+  )
+}

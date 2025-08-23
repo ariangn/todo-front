@@ -1,0 +1,34 @@
+import { TodoCard } from "./todo-card"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import type { Todo } from "@/utils/todoService"
+
+interface ScrollableTodosProps {
+  todos: Todo[]
+}
+
+export function ScrollableTodos({ todos }: ScrollableTodosProps) {
+  return (
+    <div className="w-full max-w-4xl mx-auto">
+      <div className="mb-6">
+        <p className="text-gray-600 mt-1">
+          {todos.length === 0 ? 'No tasks yet' : `${todos.length} task${todos.length === 1 ? '' : 's'}`}
+        </p>
+      </div>
+
+      <ScrollArea className="h-[70vh]">
+        <div className="space-y-3 pr-4">
+          {todos.length === 0 ? (
+            <div className="text-center py-12 text-gray-500">
+              <p className="text-lg">No tasks created yet</p>
+              <p className="text-sm mt-1">Create your first task to get started!</p>
+            </div>
+          ) : (
+            todos.map((todo) => (
+              <TodoCard key={todo.id} todo={todo} />
+            ))
+          )}
+        </div>
+      </ScrollArea>
+    </div>
+  )
+}
