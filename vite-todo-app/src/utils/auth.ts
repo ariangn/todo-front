@@ -17,6 +17,7 @@ export interface SignupCredentials {
 
 export interface AuthResponse {
   token: string;
+  email?: string; // email optional for backward compatibility
 }
 
 // Token management
@@ -30,6 +31,16 @@ export const setToken = (token: string): void => {
 
 export const removeToken = (): void => {
   localStorage.removeItem('authToken');
+  localStorage.removeItem('userEmail');
+};
+
+// email management
+export const getUserEmail = (): string | null => {
+  return localStorage.getItem('userEmail');
+};
+
+export const setUserEmail = (email: string): void => {
+  localStorage.setItem('userEmail', email);
 };
 
 export const isAuthenticated = (): boolean => {
@@ -51,7 +62,16 @@ export const login = async (credentials: LoginCredentials): Promise<AuthResponse
     throw new Error('Invalid email or password. Please try again.');
   }
 
-  return response.json();
+  const data = await response.json();
+  
+  // store email if provided, otherwise use the email from credentials
+  if (data.email) {
+    setUserEmail(data.email);
+  } else {
+    setUserEmail(credentials.email);
+  }
+
+  return data;
 };
 
 export const signup = async (credentials: SignupCredentials): Promise<AuthResponse> => {
@@ -68,7 +88,16 @@ export const signup = async (credentials: SignupCredentials): Promise<AuthRespon
     throw new Error(errorData.error || `Signup failed (${response.status})`);
   }
 
-  return response.json();
+  const data = await response.json();
+  
+  // store email if provided, otherwise use the email from credentials
+  if (data.email) {
+    setUserEmail(data.email);
+  } else {
+    setUserEmail(credentials.email);
+  }
+
+  return data;
 };
 
 export const logout = (): void => {
