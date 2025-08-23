@@ -42,7 +42,7 @@ export default function DashboardPage() {
               <p className="text-gray-600">Loading tasks...</p>
             </div>
           ) : (
-            <ScrollableTodos todos={todos} />
+            <ScrollableTodos todos={todos} refreshTodos={fetchTodos} />
           )}
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { useState } from "react"
 import {
     AlertDialog,
     AlertDialogAction,
@@ -6,25 +7,69 @@ import {
     AlertDialogDescription,
     AlertDialogFooter,
     AlertDialogHeader,
-    AlertDialogTitle
+    AlertDialogTitle,
+    AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
-  
-  export function DeleteTodoDialog() {
-    return (
-      <AlertDialog>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will delete the task permanently. If you completed the task, please mark it as completed instead.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction>Continue</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    )
+import { deleteTodo } from "@/utils/todoService"
+import type { Todo } from "@/utils/todoService"
+
+interface DeleteTodoDialogProps {
+  todo: Todo
+  refreshTodos: () => void
+  children: React.ReactNode
+}
+
+export function DeleteTodoDialog({ todo, refreshTodos, children }: DeleteTodoDialogProps) {
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  const handleDelete = async () => {
+    setIsLoading(true)
+    setError('')
+
+    try {
+      await deleteTodo(todo.id)
+      refreshTodos()
+      console.log('Task deleted successfully')
+    } catch (error) {
+      if (error instanceof Error) {
+        setError(error.message)
+      } else {
+        setError('Failed to delete task. Please try again.')
+      }
+    } finally {
+      setIsLoading(false)
+    }
   }
+
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        {children}
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This will delete the task permanently. If you completed the task, please mark it as completed instead.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        
+        {error && (
+          <div className="text-red-600 text-sm text-center mb-4">{error}</div>
+        )}
+        
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={isLoading}>Cancel</AlertDialogCancel>
+          <AlertDialogAction 
+            onClick={handleDelete}
+            disabled={isLoading}
+          >
+            {isLoading ? 'Deleting...' : 'Delete'}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
   

@@ -4,9 +4,10 @@ import type { Todo } from "@/utils/todoService"
 
 interface ScrollableTodosProps {
   todos: Todo[]
+  refreshTodos: () => void
 }
 
-export function ScrollableTodos({ todos }: ScrollableTodosProps) {
+export function ScrollableTodos({ todos, refreshTodos }: ScrollableTodosProps) {
   return (
     <div className="w-full max-w-4xl mx-auto">
       <div className="mb-6">
@@ -24,7 +25,7 @@ export function ScrollableTodos({ todos }: ScrollableTodosProps) {
             </div>
           ) : (
             todos.map((todo) => (
-              <TodoCard key={todo.id} todo={todo} />
+              <TodoCard key={todo.id} todo={todo} refreshTodos={refreshTodos} />
             ))
           )}
         </div>

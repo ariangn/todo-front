@@ -2,13 +2,15 @@ import { Card, CardContent, CardTitle, CardDescription } from "@/components/ui/c
 import { Checkbox } from "@/components/ui/checkbox"
 import { XIcon, Pencil } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { DeleteTodoDialog } from "./delete-todo-dialog"
 import type { Todo } from "@/utils/todoService"
 
 interface TodoCardProps {
   todo: Todo
+  refreshTodos: () => void
 }
 
-export function TodoCard({ todo }: TodoCardProps) {
+export function TodoCard({ todo, refreshTodos }: TodoCardProps) {
   return (
     <Card className="hover:shadow-md transition-shadow relative">
       <CardContent className="p-4">
@@ -63,13 +65,13 @@ export function TodoCard({ todo }: TodoCardProps) {
       </CardContent>
 
       {/* delete button */}
-      <div
-        className="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-2 right-2 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 h-8 w-8 flex items-center justify-center"
-        // TODO: Implement delete logic
-        onClick={() => {}}
-      >
-        <XIcon className="h-4 w-4" />
-      </div>
+      <DeleteTodoDialog todo={todo} refreshTodos={refreshTodos}>
+        <div
+          className="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-2 right-2 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 h-8 w-8 flex items-center justify-center"
+        >
+          <XIcon className="h-4 w-4" />
+        </div>
+      </DeleteTodoDialog>
     </Card>
   )
 }
