@@ -22,6 +22,10 @@ export function TodoCard({ todo, refreshTodos }: TodoCardProps) {
     }
   }
 
+  // check if task is past due and incomplete
+  const isPastDue = todo.due_date && !todo.completed_at && new Date(todo.due_date) < new Date()
+  const dueDateColor = isPastDue ? 'text-red-500' : 'text-gray-500'
+
   return (
     <Card className="hover:shadow-md transition-shadow relative">
       <CardContent className="p-4">
@@ -54,14 +58,14 @@ export function TodoCard({ todo, refreshTodos }: TodoCardProps) {
                     {todo.body}
                   </CardDescription>
                 )}
-                <div className="flex gap-4 mt-3 text-xs text-gray-500">
+                <div className="flex gap-4 mt-3 text-xs">
                   {todo.due_date && (
-                    <span className="flex items-center gap-1">
+                    <span className={`flex items-center gap-1 ${dueDateColor}`}>
                       <span className="font-medium">Due:</span>
                       {new Date(todo.due_date).toLocaleDateString()} {new Date(todo.due_date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   )}
-                  <span className="flex items-center gap-1">
+                  <span className="flex items-center gap-1 text-gray-500">
                     <span className="font-medium">Created:</span>
                     {new Date(todo.created_at).toLocaleDateString()} {new Date(todo.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
