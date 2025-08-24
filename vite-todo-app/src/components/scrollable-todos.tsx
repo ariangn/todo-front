@@ -1,5 +1,6 @@
 import { TodoCard } from "./todo-card"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { CreateTodoDialog } from "./create-todo-dialog"
 import type { Todo } from "@/utils/todoService"
 
 interface ScrollableTodosProps {
@@ -10,10 +11,14 @@ interface ScrollableTodosProps {
 export function ScrollableTodos({ todos, refreshTodos }: ScrollableTodosProps) {
   return (
     <div className="w-full max-w-4xl mx-auto">
-      <div className="mb-6">
-        <p className="text-gray-600 mt-1">
-          {todos.length === 0 ? 'No tasks yet' : `${todos.length} task${todos.length === 1 ? '' : 's'}`}
-        </p>
+      {/* header with task count and create button */}
+      <div className="flex justify-between items-center mb-6">
+        <div>
+          <p className="text-gray-600 mt-1">
+            {todos.length === 0 ? 'No tasks yet' : `${todos.length} task${todos.length === 1 ? '' : 's'}`}
+          </p>
+        </div>
+        <CreateTodoDialog refreshTodos={refreshTodos} />
       </div>
 
       <ScrollArea className="h-[70vh]">
