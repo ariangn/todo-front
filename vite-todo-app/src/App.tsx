@@ -1,8 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useEffect } from "react";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import DashboardPage from "./pages/DashboardPage";
-import { isAuthenticated } from "./utils/auth";
+import { isAuthenticated, startTokenValidation, stopTokenValidation } from "./utils/auth";
 import './App.css'
 
 function PrivateRoute({ children }: { children: React.ReactElement }) {
@@ -10,6 +11,16 @@ function PrivateRoute({ children }: { children: React.ReactElement }) {
 }
 
 function App() {
+  useEffect(() => {
+    // start token validation when app loads
+    startTokenValidation();
+    
+    // cleanup on unmount
+    return () => {
+      stopTokenValidation();
+    };
+  }, []);
+
   return (
     <BrowserRouter>
       <Routes>

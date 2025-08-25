@@ -34,6 +34,70 @@ export const removeToken = (): void => {
   localStorage.removeItem('userEmail');
 };
 
+// check if token is expired
+export const isTokenExpired = (): boolean => {
+  const token = getToken();
+  if (!token) return true;
+
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return true;
+
+    // decode the payload 
+    const payload = JSON.parse(atob(parts[1]));
+    if (payload.exp) {
+      const currentTime = Math.floor(Date.now() / 1000);
+      return payload.exp < currentTime;
+    }
+    
+    return false;
+  } catch (error) {
+    console.error('Error decoding token:', error);
+    return true; // if we can't decode, assume expired
+  }
+};
+
+// Enhanced authentication check
+export const isAuthenticated = (): boolean => {
+  const token = getToken();
+  if (!token || token.length === 0) return false;
+  
+  // Check if token is expired
+  if (isTokenExpired()) {
+    console.log('Token is expired, removing from storage');
+    removeToken();
+    return false;
+  }
+  
+  return true;
+};
+
+// periodic token validation
+let tokenValidationInterval: NodeJS.Timeout | null = null;
+
+export const startTokenValidation = (): void => {
+  // Clear any existing interval
+  if (tokenValidationInterval) {
+    clearInterval(tokenValidationInterval);
+  }
+  
+  // Check token every 5 minutes
+  tokenValidationInterval = setInterval(() => {
+    if (isTokenExpired()) {
+      console.log('Periodic check: Token expired, logging out user');
+      removeToken();
+      window.location.href = '/login';
+    }
+  }, 5 * 60 * 1000); // 5 minutes
+};
+
+export const stopTokenValidation = (): void => {
+  if (tokenValidationInterval) {
+    clearInterval(tokenValidationInterval);
+    tokenValidationInterval = null;
+  }
+};
+
 // email management
 export const getUserEmail = (): string | null => {
   return localStorage.getItem('userEmail');
@@ -41,11 +105,6 @@ export const getUserEmail = (): string | null => {
 
 export const setUserEmail = (email: string): void => {
   localStorage.setItem('userEmail', email);
-};
-
-export const isAuthenticated = (): boolean => {
-  const token = getToken();
-  return token !== null && token.length > 0;
 };
 
 // API calls
@@ -115,8 +174,18 @@ export const apiRequest = async (url: string, options: RequestInit = {}): Promis
     ...options.headers,
   }
 
-  return fetch(`${API_BASE_URL}${url}`, {
+  const response = await fetch(`${API_BASE_URL}${url}`, {
     ...options,
     headers,
   })
+
+  // Handle token expiration (401 Unauthorized)
+  if (response.status === 401) {
+    console.log('Token expired, logging out user')
+    removeToken()
+    window.location.href = '/login'
+    throw new Error('Session expired. Please log in again.')
+  }
+
+  return response
 }
