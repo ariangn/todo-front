@@ -12,7 +12,7 @@ import {
 import { ArrowDownUp } from 'lucide-react'
 import { useState } from "react"
 
-export type SortOption = 'due_date' | 'last_updated' | 'date_created'
+export type SortOption = 'default' | 'due_date' | 'last_updated' | 'date_created'
 
 interface SortByComponentProps {
   currentSort: SortOption;
@@ -29,6 +29,7 @@ export function SortByComponent({ currentSort, onSortChange }: SortByComponentPr
 
   const getSortLabel = (sort: SortOption): string => {
     switch (sort) {
+      case 'default': return 'Default'
       case 'due_date': return 'Due Date'
       case 'last_updated': return 'Last Updated'
       case 'date_created': return 'Date Created'
@@ -47,6 +48,12 @@ export function SortByComponent({ currentSort, onSortChange }: SortByComponentPr
       <DropdownMenuContent className="w-56">
         <DropdownMenuLabel>Sort by</DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuCheckboxItem
+          checked={currentSort === 'default'}
+          onCheckedChange={() => handleSortSelect('default')}
+        >
+          Default
+        </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem
           checked={currentSort === 'due_date'}
           onCheckedChange={() => handleSortSelect('due_date')}

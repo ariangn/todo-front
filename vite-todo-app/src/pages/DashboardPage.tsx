@@ -2,7 +2,7 @@ import { DashboardTop } from "@/components/dashboard-top"
 import { ScrollableTodos } from "@/components/scrollable-todos"
 import { SearchFilterSort } from "@/components/search-filter-sort"
 import { useState, useEffect, useMemo } from "react"
-import { getTodos } from "@/utils/todoService"
+import { getTodos, toggleTodoStatus } from "@/utils/todoService"
 import type { Todo } from "@/utils/todoService"
 import type { SortOption } from "@/components/sort-by"
 import type { DateRange } from "react-day-picker"
@@ -15,7 +15,7 @@ export default function DashboardPage() {
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState<'all' | 'completed' | 'in_progress'>('all')
   const [dateRangeFilter, setDateRangeFilter] = useState<DateRange | undefined>(undefined)
-  const [currentSort, setCurrentSort] = useState<SortOption>('due_date')
+  const [currentSort, setCurrentSort] = useState<SortOption>('default')
 
   const fetchTodos = async () => {
     try {
@@ -73,6 +73,27 @@ export default function DashboardPage() {
     const sorted = [...filteredTodos]
     
     switch (currentSort) {
+      case 'default':
+        // incomplete first, then completed, both by due date
+        return sorted.sort((a, b) => {
+          // first priority: completion status (incomplete first)
+          if (!!a.completed_at !== !!b.completed_at) {
+            return a.completed_at ? 1 : -1
+          }
+          
+          // second priority: due date (earliest first)
+          if (a.due_date && b.due_date) {
+            return new Date(a.due_date).getTime() - new Date(b.due_date).getTime()
+          }
+          
+          // handle tasks without due dates
+          if (!a.due_date && !b.due_date) return 0
+          if (!a.due_date) return 1
+          if (!b.due_date) return -1
+          
+          return 0
+        })
+      
       case 'due_date':
         return sorted.sort((a, b) => {
           if (!a.due_date && !b.due_date) return 0
@@ -95,6 +116,40 @@ export default function DashboardPage() {
         return sorted
     }
   }, [filteredTodos, currentSort])
+
+  // optimistic update function
+  const updateTodoOptimistically = (todoId: string, updates: Partial<Todo>) => {
+    setTodos(prevTodos => 
+      prevTodos.map(todo => 
+        todo.id === todoId ? { ...todo, ...updates } : todo
+      )
+    )
+  }
+
+  // enhanced toggle function with optimistic updates
+  const handleToggleStatus = async (todoId: string, newStatus: boolean) => {
+    const todo = todos.find(t => t.id === todoId)
+    if (!todo) return
+
+    // optimistic update - immediately show the change
+    const optimisticUpdate = {
+      completed_at: newStatus ? new Date().toISOString() : undefined
+    }
+    updateTodoOptimistically(todoId, optimisticUpdate)
+
+    try {
+      // Make API call in background
+      await toggleTodoStatus(todoId)
+    } catch (error) {
+      console.error('Failed to toggle task status:', error)
+      // revert optimistic update on error
+      updateTodoOptimistically(todoId, {
+        completed_at: newStatus ? undefined : todo.completed_at
+      })
+      // show error message to user
+      alert('Failed to update task status. Please try again.')
+    }
+  }
 
   useEffect(() => {
     fetchTodos()
@@ -126,7 +181,11 @@ export default function DashboardPage() {
               <p className="text-gray-600">Loading tasks...</p>
             </div>
           ) : (
-            <ScrollableTodos todos={sortedTodos} refreshTodos={fetchTodos} />
+            <ScrollableTodos 
+              todos={sortedTodos} 
+              refreshTodos={fetchTodos}
+              onToggleStatus={handleToggleStatus}
+            />
           )}
         </div>
       </div>

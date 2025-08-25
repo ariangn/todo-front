@@ -1,14 +1,21 @@
 import { TodoCard } from "./todo-card"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { CreateTodoDialog } from "./create-todo-dialog"
+import { useAutoAnimate } from '@formkit/auto-animate/react'
 import type { Todo } from "@/utils/todoService"
 
 interface ScrollableTodosProps {
   todos: Todo[]
   refreshTodos: () => void
+  onToggleStatus: (todoId: string, newStatus: boolean) => void
 }
 
-export function ScrollableTodos({ todos, refreshTodos }: ScrollableTodosProps) {
+export function ScrollableTodos({ todos, refreshTodos, onToggleStatus }: ScrollableTodosProps) {
+  const [parent] = useAutoAnimate({
+    duration: 800,
+    easing: 'ease-in-out'
+  })
+
   return (
     <div className="w-full max-w-4xl mx-auto">
       {/* header with task count and create button */}
@@ -22,18 +29,24 @@ export function ScrollableTodos({ todos, refreshTodos }: ScrollableTodosProps) {
       </div>
 
       <ScrollArea className="h-[70vh]">
-        <div className="space-y-3 pr-4">
-          {todos.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              <p className="text-lg">No tasks created yet</p>
-              <p className="text-sm mt-1">Create your first task to get started!</p>
-            </div>
-          ) : (
-            todos.map((todo) => (
-              <TodoCard key={todo.id} todo={todo} refreshTodos={refreshTodos} />
-            ))
-          )}
-        </div>
+        {todos.length === 0 ? (
+          <div className="text-center py-12 text-gray-500">
+            <p className="text-lg">No tasks created yet</p>
+            <p className="text-sm mt-1">Create your first task to get started!</p>
+          </div>
+        ) : (
+          <div ref={parent} className="space-y-3 pr-4">
+            {todos.map((todo) => (
+              <div key={todo.id}>
+                <TodoCard 
+                  todo={todo}
+                  refreshTodos={refreshTodos}
+                  onToggleStatus={onToggleStatus}
+                />
+              </div>
+            ))}
+          </div>
+        )}
       </ScrollArea>
     </div>
   )
