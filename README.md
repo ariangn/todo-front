@@ -1,6 +1,5 @@
 # Todo React App
 
-
 ## デモ
 
 ### 認証
@@ -26,4 +25,35 @@
 ![フィルター](assets/filter-demo.gif)
 #### ソート
 ![ソート](assets/sort-demo.gif)
+
+## 実行方法
+
+### 前提条件
+- Node.js 
+- npm
+
+### インストール
+```bash
+# リポジトリをクローン
+git clone https://github.com/Kalonade-Training/aria-todo-react.git
+cd aria-todo-react/vite-todo-app
+
+# 依存関係をインストール
+npm install
+```
+
+### 環境変数の設定
+```bash
+# .envファイルを作成し、以下を設定:
+VITE_API_BASE_URL=http://localhost:8080
+```
+
+### 実行
+```bash
+# 開発サーバーを起動
+npm run dev
+
+# ブラウザで http://localhost:5173 を開く
+```
+
 
