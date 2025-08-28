@@ -19,8 +19,8 @@ import {
     PopoverTrigger,
   } from "@/components/ui/popover"
   import { Calendar } from "@/components/ui/calendar"
-import { updateTodo } from "@/utils/todoService"
-import type { Todo, CreateTodoRequest } from "@/utils/todoService"
+import { updateTodo } from "@/features/todos/repository/todo-repo"
+import type { Todo, CreateTodoRequest } from "@/features/todos/entity/todo"
 import { z } from "zod"
 
 // zod schema for form validation

@@ -10,8 +10,8 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
-import { deleteTodo } from "@/utils/todoService"
-import type { Todo } from "@/utils/todoService"
+import { deleteTodo } from "@/features/todos/repository/todo-repo"
+import type { Todo } from "@/features/todos/entity/todo"
 
 interface DeleteTodoDialogProps {
   todo: Todo

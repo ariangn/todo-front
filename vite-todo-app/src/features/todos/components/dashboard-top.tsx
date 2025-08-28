@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button"
-import { logout, getUserEmail } from "@/utils/auth"
+import { logout, getUserEmail } from "@/features/auth/repository/auth-repo"
 import { useState, useEffect } from "react"
 
 export function DashboardTop() {

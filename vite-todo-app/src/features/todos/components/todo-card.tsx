@@ -3,7 +3,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { XIcon, Pencil } from "lucide-react"
 import { DeleteTodoDialog } from "./delete-todo-dialog"
 import { EditTodoDialog } from "./edit-todo-dialog"
-import type { Todo } from "@/utils/todoService"
+import type { Todo } from "@/features/todos/entity/todo"
 
 interface TodoCardProps {
   todo: Todo

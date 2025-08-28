@@ -2,7 +2,7 @@
 import { SearchBar } from "./search-bar"
 import { AddFilterMenu } from "./filter-menu"
 import { SortByComponent, type SortOption } from "./sort-by"
-import { Badge } from "./ui/badge"
+import { Badge } from "../../../components/ui/badge"
 import { X } from "lucide-react"
 import type { DateRange } from "react-day-picker"
 

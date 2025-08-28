@@ -2,7 +2,7 @@ import { TodoCard } from "./todo-card"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { CreateTodoDialog } from "./create-todo-dialog"
 import { useAutoAnimate } from '@formkit/auto-animate/react'
-import type { Todo } from "@/utils/todoService"
+import type { Todo } from "@/features/todos/entity/todo"
 
 interface ScrollableTodosProps {
   todos: Todo[]

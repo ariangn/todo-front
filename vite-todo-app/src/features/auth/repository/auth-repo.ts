@@ -1,24 +1,6 @@
+import type { LoginCredentials, SignupCredentials, AuthResponse } from '../entity/user';
+
 const API_BASE_URL = import.meta.env.VITE_API_URL;
-
-export interface User {
-  id: string;
-  email: string;
-}
-
-export interface LoginCredentials {
-  email: string;
-  password: string;
-}
-
-export interface SignupCredentials {
-  email: string;
-  password: string;
-}
-
-export interface AuthResponse {
-  token: string;
-  email?: string; // email optional for backward compatibility
-}
 
 // Token management
 export const getToken = (): string | null => {
@@ -163,29 +145,3 @@ export const logout = (): void => {
   removeToken();
   window.location.href = '/login';
 };
-
-// API helper with auth header
-export const apiRequest = async (url: string, options: RequestInit = {}): Promise<Response> => {
-  const token = getToken()
-  
-  const headers = {
-    'Content-Type': 'application/json',
-    ...(token && { Authorization: `Bearer ${token}` }),
-    ...options.headers,
-  }
-
-  const response = await fetch(`${API_BASE_URL}${url}`, {
-    ...options,
-    headers,
-  })
-
-  // Handle token expiration (401 Unauthorized)
-  if (response.status === 401) {
-    console.log('Token expired, logging out user')
-    removeToken()
-    window.location.href = '/login'
-    throw new Error('Session expired. Please log in again.')
-  }
-
-  return response
-}
