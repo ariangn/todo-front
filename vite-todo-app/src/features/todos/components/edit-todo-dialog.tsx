@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -21,6 +21,7 @@ import {
   import { Calendar } from "@/components/ui/calendar"
 import { updateTodo } from "@/features/todos/repository/todo-repo"
 import type { Todo, CreateTodoRequest } from "@/features/todos/entity/todo"
+import { combineDateAndTime, formatTimeFromDate } from "@/features/todos/utils/time-format"
 import { z } from "zod"
 
 // zod schema for form validation
@@ -53,23 +54,24 @@ export function EditTodoDialog({ todo, refreshTodos, children }: EditTodoDialogP
   const [dialogOpen, setDialogOpen] = useState(false)
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({})
 
+  const resetForm = useCallback(() => {
+    setTitle(todo.title)
+    setDetails(todo.body || '')
+    if (todo.due_date) {
+      const dueDate = new Date(todo.due_date)
+      setDate(dueDate)
+      setTime(formatTimeFromDate(dueDate))
+    }
+    setValidationErrors({})
+    setError('')
+  }, [todo])
+
   // pre-populate form with existing todo data
   useEffect(() => {
     if (todo) {
-      setTitle(todo.title)
-      setDetails(todo.body || '')
-      
-      if (todo.due_date) {
-        const dueDate = new Date(todo.due_date)
-        setDate(dueDate)
-        // format time 
-        const hours = dueDate.getHours().toString().padStart(2, '0')
-        const minutes = dueDate.getMinutes().toString().padStart(2, '0')
-        const seconds = dueDate.getSeconds().toString().padStart(2, '0')
-        setTime(`${hours}:${minutes}:${seconds}`)
-      }
+      resetForm()
     }
-  }, [todo])
+  }, [resetForm, todo])
 
   const validateForm = (): boolean => {
     try {
@@ -78,15 +80,10 @@ export function EditTodoDialog({ todo, refreshTodos, children }: EditTodoDialogP
         return false
       }
 
-      // Create a Date object with the selected date and time
-      const [year, month, day] = date.toISOString().split('T')[0].split('-')
-      const [hours, minutes, seconds] = time.split(':')
-      const selectedDateTime = new Date(parseInt(year), parseInt(month) - 1, parseInt(day), parseInt(hours), parseInt(minutes), parseInt(seconds))
-      
       const formData: EditTodoFormData = {
         title: title.trim(),
         details: details.trim() || undefined,
-        due_date: selectedDateTime.toISOString()
+        due_date: combineDateAndTime(date, time)
       }
       
       editTodoSchema.parse(formData)
@@ -117,14 +114,9 @@ export function EditTodoDialog({ todo, refreshTodos, children }: EditTodoDialogP
     setError('')
 
     try {
-      // Create a Date object with the selected date and time, then convert to ISO string
-      const [year, month, day] = date!.toISOString().split('T')[0].split('-')
-      const [hours, minutes, seconds] = time.split(':')
-      const selectedDateTime = new Date(parseInt(year), parseInt(month) - 1, parseInt(day), parseInt(hours), parseInt(minutes), parseInt(seconds))
-      
       const todoData: CreateTodoRequest = {
         title: title.trim(),
-        due_date: selectedDateTime.toISOString()
+        due_date: combineDateAndTime(date!, time)
       }
       
       // only include body if details are provided
@@ -153,19 +145,7 @@ export function EditTodoDialog({ todo, refreshTodos, children }: EditTodoDialogP
 
   const handleDialogClose = (open: boolean) => {
     if (!open) {
-      setTitle(todo.title)
-      setDetails(todo.body || '')
-      if (todo.due_date) {
-        const dueDate = new Date(todo.due_date)
-        setDate(dueDate)
-        // Format time as HH:MM:SS for the time input
-        const hours = dueDate.getHours().toString().padStart(2, '0')
-        const minutes = dueDate.getMinutes().toString().padStart(2, '0')
-        const seconds = dueDate.getSeconds().toString().padStart(2, '0')
-        setTime(`${hours}:${minutes}:${seconds}`)
-      }
-      setValidationErrors({})
-      setError('')
+      resetForm()
     }
     setDialogOpen(open)
   }

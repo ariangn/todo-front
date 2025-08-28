@@ -20,7 +20,8 @@ import {
   } from "@/components/ui/popover"
   import { Calendar } from "@/components/ui/calendar"
 import { createTodo } from "@/features/todos/repository/todo-repo"
-import type { CreateTodoRequest } from "@/features/todos/repository/todo-repo"
+import type { CreateTodoRequest } from "@/features/todos/entity/todo"
+import { combineDateAndTime } from "@/features/todos/utils/time-format"
 import { z } from "zod"
 
 // zod schema for form validation
@@ -47,22 +48,26 @@ export function CreateTodoDialog({ refreshTodos }: { refreshTodos: () => void })
   const [dialogOpen, setDialogOpen] = useState(false)
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({})
 
-    const validateForm = (): boolean => {
+  const resetForm = () => {
+    setTitle('')
+    setDetails('')
+    setDate(undefined)
+    setTime('10:30:00')
+    setValidationErrors({})
+    setError('')
+  }
+
+  const validateForm = (): boolean => {
     try {
       if (!date) {
         setValidationErrors({ due_date: "Due date is required" })
         return false
       }
 
-      // Create a Date object with the selected date and time
-      const [year, month, day] = date.toISOString().split('T')[0].split('-')
-      const [hours, minutes, seconds] = time.split(':')
-      const selectedDateTime = new Date(parseInt(year), parseInt(month) - 1, parseInt(day), parseInt(hours), parseInt(minutes), parseInt(seconds))
-      
       const formData: CreateTodoFormData = {
         title: title.trim(),
         details: details.trim() || undefined,
-        due_date: selectedDateTime.toISOString()
+        due_date: combineDateAndTime(date, time)
       }
       
       createTodoSchema.parse(formData)
@@ -93,14 +98,9 @@ export function CreateTodoDialog({ refreshTodos }: { refreshTodos: () => void })
     setError('')
 
     try {
-      // Create a Date object with the selected date and time, then convert to ISO string
-      const [year, month, day] = date!.toISOString().split('T')[0].split('-')
-      const [hours, minutes, seconds] = time.split(':')
-      const selectedDateTime = new Date(parseInt(year), parseInt(month) - 1, parseInt(day), parseInt(hours), parseInt(minutes), parseInt(seconds))
-      
       const todoData: CreateTodoRequest = {
         title: title.trim(),
-        due_date: selectedDateTime.toISOString()
+        due_date: combineDateAndTime(date!, time)
       }
       
       // only include body if details are provided
@@ -111,12 +111,8 @@ export function CreateTodoDialog({ refreshTodos }: { refreshTodos: () => void })
       await createTodo(todoData)
 
       // success - reset form and close dialog
-      setTitle('')
-      setDetails('')
-      setDate(undefined)
-      setTime('10:30:00')
+      resetForm()
       setDialogOpen(false)
-      setValidationErrors({})
       
       // refresh the todos list
       refreshTodos()
@@ -136,12 +132,7 @@ export function CreateTodoDialog({ refreshTodos }: { refreshTodos: () => void })
 
   const handleDialogClose = (open: boolean) => {
     if (!open) {
-      setTitle('')
-      setDetails('')
-      setDate(undefined)
-      setTime('10:30:00')
-      setValidationErrors({})
-      setError('')
+      resetForm()
     }
     setDialogOpen(open)
   }
