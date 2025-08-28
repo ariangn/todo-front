@@ -22,11 +22,11 @@ interface DeleteTodoDialogProps {
 
 export function DeleteTodoDialog({ todo, refreshTodos, children }: DeleteTodoDialogProps) {
   const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<string | null>(null)
 
   const handleDelete = async () => {
     setIsLoading(true)
-    setError('')
+    setError(null)
 
     try {
       await deleteTodo(todo.id)
