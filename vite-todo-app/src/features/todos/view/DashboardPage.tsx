@@ -10,7 +10,7 @@ import type { DateRange } from "react-day-picker"
 export default function DashboardPage() {
 
   const [todos, setTodos] = useState<Todo[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(false)
   
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState<'all' | 'completed' | 'in_progress'>('all')
@@ -18,8 +18,8 @@ export default function DashboardPage() {
   const [currentSort, setCurrentSort] = useState<SortOption>('default')
 
   const fetchTodos = async () => {
+    setIsLoading(true)
     try {
-      setIsLoading(true)
       const fetchedTodos = await getTodos()
       setTodos(fetchedTodos)
     } catch (error) {
