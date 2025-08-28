@@ -74,7 +74,8 @@ export default function DashboardPage() {
     
     switch (currentSort) {
       case 'default':
-        // incomplete first, then completed, both by due date
+        // default sort: incomplete by due date, then completed by due date
+        // default because incomplete tasks are ensured to be first
         return sorted.sort((a, b) => {
           // first priority: completion status (incomplete first)
           if (!!a.completed_at !== !!b.completed_at) {
