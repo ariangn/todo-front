@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { toast } from "sonner"
 import {
     AlertDialog,
     AlertDialogAction,
@@ -30,7 +31,9 @@ export function DeleteTodoDialog({ todo, refreshTodos, children }: DeleteTodoDia
     try {
       await deleteTodo(todo.id)
       refreshTodos()
-      console.log('Task deleted successfully')
+      toast("Task deleted successfully", {
+        description: `"${todo.title}" has been permanently removed`,
+      })
     } catch (error) {
       if (error instanceof Error) {
         setError(error.message)
