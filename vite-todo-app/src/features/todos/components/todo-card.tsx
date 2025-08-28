@@ -1,8 +1,9 @@
 import { Card, CardContent, CardTitle, CardDescription } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
-import { XIcon, Pencil } from "lucide-react"
+import { XIcon, Pencil, CopyPlus } from "lucide-react"
 import { DeleteTodoDialog } from "./delete-todo-dialog"
 import { EditTodoDialog } from "./edit-todo-dialog"
+import { duplicateTodo } from "@/features/todos/repository/todo-repo"
 import type { Todo } from "@/features/todos/entity/todo"
 
 interface TodoCardProps {
@@ -18,6 +19,16 @@ export function TodoCard({ todo, refreshTodos, onToggleStatus }: TodoCardProps) 
       console.log(`Task ${checked ? 'completed' : 'marked as incomplete'}`)
     } catch (error) {
       console.error('Failed to toggle task status:', error)
+    }
+  }
+
+  const handleDuplicate = async () => {
+    try {
+      await duplicateTodo(todo.id)
+      refreshTodos()
+      console.log('Task duplicated successfully')
+    } catch (error) {
+      console.error('Failed to duplicate task:', error)
     }
   }
 
@@ -51,6 +62,13 @@ export function TodoCard({ todo, refreshTodos, onToggleStatus }: TodoCardProps) 
                       <Pencil className="h-3 w-3" />
                     </div>
                   </EditTodoDialog>
+                  {/* duplicate button */}
+                  <div
+                    onClick={handleDuplicate}
+                    className="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 h-6 w-6 flex items-center justify-center cursor-pointer"
+                  >
+                    <CopyPlus className="h-3 w-3" />
+                  </div>
                 </div>
                 {todo.body && (
                   <CardDescription className={`mt-2 text-sm ${todo.completed_at ? 'line-through text-gray-400' : 'text-gray-600'}`}>

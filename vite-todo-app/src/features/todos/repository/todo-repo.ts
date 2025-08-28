@@ -79,3 +79,16 @@ export const deleteTodo = async (id: string): Promise<void> => {
     throw new Error(errorData.error || 'Failed to delete todo')
   }
 }
+
+export const duplicateTodo = async (id: string): Promise<Todo> => {
+  const response = await apiRequest(`/todos/${id}/duplicate`, {
+    method: 'POST'
+  })
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}))
+    throw new Error(errorData.error || 'Failed to duplicate todo')
+  }
+
+  return response.json()
+}
