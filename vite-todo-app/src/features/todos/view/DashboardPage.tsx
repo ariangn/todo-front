@@ -1,9 +1,9 @@
 import { DashboardTop } from "@/features/todos/components/dashboard-top"
 import { ScrollableTodos } from "@/features/todos/components/scrollable-todos"
 import { SearchFilterSort } from "@/features/todos/components/search-filter-sort"
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useCallback } from "react"
 import { getTodos, toggleTodoStatus } from "@/features/todos/repository/todo-repo"
-import type { Todo } from "@/features/todos/entity/todo"
+import type { Todo, TodoFilters } from "@/features/todos/entity/todo"
 import type { SortOption } from "@/features/todos/components/sort-by"
 import type { DateRange } from "react-day-picker"
 
@@ -17,10 +17,40 @@ export default function DashboardPage() {
   const [dateRangeFilter, setDateRangeFilter] = useState<DateRange | undefined>(undefined)
   const [currentSort, setCurrentSort] = useState<SortOption>('default')
 
-  const fetchTodos = async () => {
+  const buildFilters = useCallback((): TodoFilters => {
+    const filters: TodoFilters = {}
+    
+    // search filter - search both title and body
+    if (searchTerm) {
+      filters.title = searchTerm
+      filters.body = searchTerm
+    }
+    
+    // Status filter
+    if (statusFilter !== 'all') {
+      filters.completed = statusFilter === 'completed'
+    }
+    
+    // Date range filter
+    if (dateRangeFilter?.from) {
+      const fromDate = new Date(dateRangeFilter.from)
+      fromDate.setHours(0, 0, 0, 0) // start of day
+      filters.due_date_from = fromDate.toISOString()
+    }
+    
+    if (dateRangeFilter?.to) {
+      const toDate = new Date(dateRangeFilter.to)
+      toDate.setHours(23, 59, 59, 999) // end of day
+      filters.due_date_to = toDate.toISOString()
+    }
+    
+    return filters
+  }, [searchTerm, statusFilter, dateRangeFilter])
+
+  const fetchTodos = async (filters?: TodoFilters) => {
     setIsLoading(true)
     try {
-      const fetchedTodos = await getTodos()
+      const fetchedTodos = await getTodos(filters)
       setTodos(fetchedTodos)
     } catch (error) {
       console.error('Failed to fetch todos:', error)
@@ -29,48 +59,15 @@ export default function DashboardPage() {
     }
   }
 
-  const filteredTodos = useMemo(() => {
-    return todos.filter(todo => {
-      // search filter (title or body)
-      if (searchTerm) {
-        const searchLower = searchTerm.toLowerCase()
-        const titleMatch = todo.title.toLowerCase().includes(searchLower)
-        const bodyMatch = todo.body?.toLowerCase().includes(searchLower) || false
-        
-        if (!titleMatch && !bodyMatch) return false
-      }
-      
-      // status filter
-      if (statusFilter !== 'all') {
-        const isCompleted = !!todo.completed_at
-        if (statusFilter === 'completed' && !isCompleted) return false
-        if (statusFilter === 'in_progress' && isCompleted) return false
-      }
-      
-      // date range filter
-      if (dateRangeFilter?.from && todo.due_date) {
-        const dueDate = new Date(todo.due_date)
-        const fromDate = new Date(dateRangeFilter.from)
-        fromDate.setHours(0, 0, 0, 0) // start of day
-        
-        if (dueDate < fromDate) return false
-      }
-      
-      if (dateRangeFilter?.to && todo.due_date) {
-        const dueDate = new Date(todo.due_date)
-        const toDate = new Date(dateRangeFilter.to)
-        toDate.setHours(23, 59, 59, 999) // end of day
-        
-        if (dueDate > toDate) return false
-      }
-      
-      return true
-    })
-  }, [todos, searchTerm, statusFilter, dateRangeFilter])
+  // Fetch todos whenever filters change
+  useEffect(() => {
+    const filters = buildFilters()
+    fetchTodos(filters)
+  }, [searchTerm, statusFilter, dateRangeFilter, buildFilters])
 
-  // client-side sorting
+  // client-side sorting 
   const sortedTodos = useMemo(() => {
-    const sorted = [...filteredTodos]
+    const sorted = [...todos]
     
     switch (currentSort) {
       case 'default':
@@ -116,7 +113,7 @@ export default function DashboardPage() {
       default:
         return sorted
     }
-  }, [filteredTodos, currentSort])
+  }, [todos, currentSort])
 
   // optimistic update function
   const updateTodoOptimistically = (todoId: string, updates: Partial<Todo>) => {
@@ -152,6 +149,7 @@ export default function DashboardPage() {
     }
   }
 
+  // Initial fetch
   useEffect(() => {
     fetchTodos()
   }, [])
@@ -184,7 +182,7 @@ export default function DashboardPage() {
           ) : (
             <ScrollableTodos 
               todos={sortedTodos} 
-              refreshTodos={fetchTodos}
+              refreshTodos={() => fetchTodos(buildFilters())}
               onToggleStatus={handleToggleStatus}
             />
           )}
