@@ -15,6 +15,8 @@
 ![編集](assets/edit-demo.gif)
 #### 削除
 ![削除](assets/delete-demo.gif)
+#### 複製
+![複製](assets/duplicate-demo.gif)
 #### 完了
 ![完了](assets/toggle-demo.gif)
 
