@@ -3,7 +3,7 @@ import { ScrollableTodos } from "@/features/todos/components/scrollable-todos"
 import { SearchFilterSort } from "@/features/todos/components/search-filter-sort"
 import { useState, useEffect, useMemo } from "react"
 import { getTodos, toggleTodoStatus } from "@/features/todos/repository/todo-repo"
-import type { Todo } from "@/features/todos/repository/todo-repo"
+import type { Todo } from "@/features/todos/entity/todo"
 import type { SortOption } from "@/features/todos/components/sort-by"
 import type { DateRange } from "react-day-picker"
 
