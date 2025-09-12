@@ -23,6 +23,7 @@ import { createTodo } from "@/features/todos/repository/todo-repo"
 import type { CreateTodoRequest } from "@/features/todos/entity/todo"
 import { combineDateAndTime } from "@/features/todos/utils/time-format"
 import { z } from "zod"
+import { isAfter } from "date-fns"
 
 // zod schema for form validation
 const createTodoSchema = z.object({
@@ -31,7 +32,7 @@ const createTodoSchema = z.object({
   due_date: z.string().min(1, "Due date is required").refine((dateTime) => {
     const selectedDateTime = new Date(dateTime)
     const now = new Date()
-    return selectedDateTime > now
+    return isAfter(selectedDateTime, now)
   }, "Due date and time must be in the future")
 })
 

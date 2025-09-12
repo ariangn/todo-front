@@ -20,9 +20,10 @@ import {
   } from "@/components/ui/popover"
   import { Calendar } from "@/components/ui/calendar"
 import { updateTodo } from "@/features/todos/repository/todo-repo"
-import type { Todo, CreateTodoRequest } from "@/features/todos/entity/todo"
+import type { TodoEntity, CreateTodoRequest } from "@/features/todos/entity/todo"
 import { combineDateAndTime, formatTimeFromDate } from "@/features/todos/utils/time-format"
 import { z } from "zod"
+import { isAfter } from "date-fns"
 
 // zod schema for form validation
 const editTodoSchema = z.object({
@@ -31,14 +32,14 @@ const editTodoSchema = z.object({
   due_date: z.string().min(1, "Due date is required").refine((dateTime) => {
     const selectedDateTime = new Date(dateTime)
     const now = new Date()
-    return selectedDateTime > now
+    return isAfter(selectedDateTime, now)
   }, "Due date and time must be in the future")
 })
 
 type EditTodoFormData = z.infer<typeof editTodoSchema>
 
 interface EditTodoDialogProps {
-  todo: Todo
+  todo: TodoEntity
   refreshTodos: () => void
   children: React.ReactNode
 }
