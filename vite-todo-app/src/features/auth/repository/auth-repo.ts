@@ -2,6 +2,10 @@ import type { LoginCredentials, SignupCredentials, AuthResponse } from '../entit
 
 const API_BASE_URL = import.meta.env.VITE_API_URL;
 
+// JWT token constants
+const JWT_PARTS_COUNT = 3;
+const JWT_PAYLOAD_INDEX = 1;
+
 // Token management
 export const getToken = (): string | null => {
   return localStorage.getItem('authToken');
@@ -23,10 +27,10 @@ export const isTokenExpired = (): boolean => {
 
   try {
     const parts = token.split('.');
-    if (parts.length !== 3) return true;
+    if (parts.length !== JWT_PARTS_COUNT) return true;
 
     // decode the payload 
-    const payload = JSON.parse(atob(parts[1]));
+    const payload = JSON.parse(atob(parts[JWT_PAYLOAD_INDEX]));
     if (payload.exp) {
       const currentTime = Math.floor(Date.now() / 1000);
       return payload.exp < currentTime;
