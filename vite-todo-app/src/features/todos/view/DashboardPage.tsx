@@ -3,13 +3,14 @@ import { ScrollableTodos } from "@/features/todos/components/scrollable-todos"
 import { SearchFilterSort } from "@/features/todos/components/search-filter-sort"
 import { useState, useEffect, useMemo, useCallback } from "react"
 import { getTodos, toggleTodoStatus } from "@/features/todos/repository/todo-repo"
-import type { Todo, TodoFilters } from "@/features/todos/entity/todo"
+import type { TodoEntity, TodoFilters } from "@/features/todos/entity/todo"
+import { TodoEntity as TodoEntityClass } from "@/features/todos/entity/todo"
 import type { SortOption } from "@/features/todos/components/sort-by"
 import type { DateRange } from "react-day-picker"
 
 export default function DashboardPage() {
 
-  const [todos, setTodos] = useState<Todo[]>([])
+  const [todos, setTodos] = useState<TodoEntity[]>([])
   const [isLoading, setIsLoading] = useState(false)
   
   const [searchTerm, setSearchTerm] = useState("")
@@ -75,8 +76,8 @@ export default function DashboardPage() {
         // default because incomplete tasks are ensured to be first
         return sorted.sort((a, b) => {
           // first priority: completion status (incomplete first)
-          if (!!a.completed_at !== !!b.completed_at) {
-            return a.completed_at ? 1 : -1
+          if (a.isCompleted !== b.isCompleted) {
+            return a.isCompleted ? 1 : -1
           }
           
           // second priority: due date (earliest first)
@@ -116,11 +117,16 @@ export default function DashboardPage() {
   }, [todos, currentSort])
 
   // optimistic update function
-  const updateTodoOptimistically = (todoId: string, updates: Partial<Todo>) => {
+  const updateTodoOptimistically = (todoId: string, updates: Partial<TodoEntity>) => {
     setTodos(prevTodos => 
-      prevTodos.map(todo => 
-        todo.id === todoId ? { ...todo, ...updates } : todo
-      )
+      prevTodos.map(todo => {
+        if (todo.id === todoId) {
+          // Create a new TodoEntity with updated data
+          const updatedData = { ...todo.toJSON(), ...updates }
+          return TodoEntityClass.fromJSON(updatedData)
+        }
+        return todo
+      })
     )
   }
 
