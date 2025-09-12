@@ -1,7 +1,8 @@
 import { apiRequest } from '@/lib/utils'
-import type { CreateTodoRequest, Todo, TodoFilters } from '../entity/todo'
+import type { CreateTodoRequest, TodoData, TodoFilters } from '../entity/todo'
+import { TodoEntity } from '../entity/todo'
 
-export const createTodo = async (todoData: CreateTodoRequest): Promise<Todo> => {
+export const createTodo = async (todoData: CreateTodoRequest): Promise<TodoEntity> => {
   const response = await apiRequest('/todos', {
     method: 'POST',
     body: JSON.stringify(todoData)
@@ -12,10 +13,11 @@ export const createTodo = async (todoData: CreateTodoRequest): Promise<Todo> => 
     throw new Error(errorData.error || 'Failed to create todo')
   }
 
-  return response.json()
+  const data: TodoData = await response.json()
+  return TodoEntity.fromJSON(data)
 }
 
-export const getTodos = async (filters?: TodoFilters): Promise<Todo[]> => {
+export const getTodos = async (filters?: TodoFilters): Promise<TodoEntity[]> => {
   let url = '/todos'
   
   if (filters) {
@@ -39,10 +41,11 @@ export const getTodos = async (filters?: TodoFilters): Promise<Todo[]> => {
     throw new Error(errorData.error || `Failed to fetch todos (${response.status})`)
   }
 
-  return response.json()
+  const data: TodoData[] = await response.json()
+  return data.map(todo => TodoEntity.fromJSON(todo))
 }
 
-export const updateTodo = async (id: string, updates: Partial<CreateTodoRequest>): Promise<Todo> => {
+export const updateTodo = async (id: string, updates: Partial<CreateTodoRequest>): Promise<TodoEntity> => {
   const response = await apiRequest(`/todos/${id}`, {
     method: 'PATCH',
     body: JSON.stringify(updates)
@@ -53,10 +56,11 @@ export const updateTodo = async (id: string, updates: Partial<CreateTodoRequest>
     throw new Error(errorData.error || 'Failed to update todo')
   }
 
-  return response.json()
+  const data: TodoData = await response.json()
+  return TodoEntity.fromJSON(data)
 }
 
-export const toggleTodoStatus = async (id: string): Promise<Todo> => {
+export const toggleTodoStatus = async (id: string): Promise<TodoEntity> => {
   const response = await apiRequest(`/todos/${id}/toggle-status`, {
     method: 'PATCH'
   })
@@ -66,7 +70,8 @@ export const toggleTodoStatus = async (id: string): Promise<Todo> => {
     throw new Error(errorData.error || 'Failed to toggle todo status')
   }
 
-  return response.json()
+  const data: TodoData = await response.json()
+  return TodoEntity.fromJSON(data)
 }
 
 export const deleteTodo = async (id: string): Promise<void> => {
@@ -80,7 +85,7 @@ export const deleteTodo = async (id: string): Promise<void> => {
   }
 }
 
-export const duplicateTodo = async (id: string): Promise<Todo> => {
+export const duplicateTodo = async (id: string): Promise<TodoEntity> => {
   const response = await apiRequest(`/todos/${id}/duplicate`, {
     method: 'POST'
   })
@@ -90,5 +95,6 @@ export const duplicateTodo = async (id: string): Promise<Todo> => {
     throw new Error(errorData.error || 'Failed to duplicate todo')
   }
 
-  return response.json()
+  const data: TodoData = await response.json()
+  return TodoEntity.fromJSON(data)
 }

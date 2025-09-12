@@ -12,10 +12,10 @@ import {
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
 import { deleteTodo } from "@/features/todos/repository/todo-repo"
-import type { Todo } from "@/features/todos/entity/todo"
+import type { TodoEntity } from "@/features/todos/entity/todo"
 
 interface DeleteTodoDialogProps {
-  todo: Todo
+  todo: TodoEntity
   refreshTodos: () => void
   children: React.ReactNode
 }

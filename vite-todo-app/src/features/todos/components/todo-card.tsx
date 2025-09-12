@@ -4,10 +4,10 @@ import { XIcon, Pencil, CopyPlus } from "lucide-react"
 import { DeleteTodoDialog } from "./delete-todo-dialog"
 import { EditTodoDialog } from "./edit-todo-dialog"
 import { duplicateTodo } from "@/features/todos/repository/todo-repo"
-import type { Todo } from "@/features/todos/entity/todo"
+import type { TodoEntity } from "@/features/todos/entity/todo"
 
 interface TodoCardProps {
-  todo: Todo
+  todo: TodoEntity
   refreshTodos: () => void
   onToggleStatus: (todoId: string, newStatus: boolean) => void
 }
@@ -33,7 +33,7 @@ export function TodoCard({ todo, refreshTodos, onToggleStatus }: TodoCardProps) 
   }
 
   // check if task is past due and incomplete
-  const isPastDue = todo.due_date && !todo.completed_at && new Date(todo.due_date) < new Date()
+  const isPastDue = todo.isOverdue
   const dueDateColor = isPastDue ? 'text-red-500' : 'text-gray-500'
 
   return (
@@ -42,7 +42,7 @@ export function TodoCard({ todo, refreshTodos, onToggleStatus }: TodoCardProps) 
         <div className="flex items-center gap-4">
           <div className="flex-shrink-0">
             <Checkbox 
-              checked={!!todo.completed_at}
+              checked={todo.isCompleted}
               onCheckedChange={handleToggleStatus}
             />
           </div>
@@ -51,7 +51,7 @@ export function TodoCard({ todo, refreshTodos, onToggleStatus }: TodoCardProps) 
             <div className="flex items-start justify-between">
               <div className="flex-1">
                 <div className="flex items-center gap-2">
-                  <CardTitle className={`text-lg font-semibold ${todo.completed_at ? 'line-through text-gray-500' : 'text-gray-900'}`}>
+                  <CardTitle className={`text-lg font-semibold ${todo.isCompleted ? 'line-through text-gray-500' : 'text-gray-900'}`}>
                     {todo.title}
                   </CardTitle>
                   {/* edit button */}
@@ -71,7 +71,7 @@ export function TodoCard({ todo, refreshTodos, onToggleStatus }: TodoCardProps) 
                   </div>
                 </div>
                 {todo.body && (
-                  <CardDescription className={`mt-2 text-sm ${todo.completed_at ? 'line-through text-gray-400' : 'text-gray-600'}`}>
+                  <CardDescription className={`mt-2 text-sm ${todo.isCompleted ? 'line-through text-gray-400' : 'text-gray-600'}`}>
                     {todo.body}
                   </CardDescription>
                 )}
