@@ -8,9 +8,10 @@ interface ScrollableTodosProps {
   todos: TodoEntity[]
   refreshTodos: () => void
   onToggleStatus: (todoId: string, newStatus: boolean) => void
+  togglingTodos: Set<string>
 }
 
-export function ScrollableTodos({ todos, refreshTodos, onToggleStatus }: ScrollableTodosProps) {
+export function ScrollableTodos({ todos, refreshTodos, onToggleStatus, togglingTodos }: ScrollableTodosProps) {
   const [parent] = useAutoAnimate({
     duration: 800,
     easing: 'ease-in-out'
@@ -37,11 +38,12 @@ export function ScrollableTodos({ todos, refreshTodos, onToggleStatus }: Scrolla
         ) : (
           <div ref={parent} className="space-y-3 pr-4">
             {todos.map((todo) => (
-              <div key={todo.id}>
+              <div key={todo.id.value}>
                 <TodoCard 
                   todo={todo}
                   refreshTodos={refreshTodos}
                   onToggleStatus={onToggleStatus}
+                  isToggling={togglingTodos.has(todo.id.value)}
                 />
               </div>
             ))}

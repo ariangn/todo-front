@@ -20,7 +20,7 @@ import {
   } from "@/components/ui/popover"
   import { Calendar } from "@/components/ui/calendar"
 import { updateTodo } from "@/features/todos/repository/todo-repo"
-import type { TodoEntity, CreateTodoRequest } from "@/features/todos/entity/todo"
+import { TodoEntity } from "@/features/todos/entity/todo"
 import { combineDateAndTime, formatTimeFromDate } from "@/features/todos/utils/time-format"
 import { z } from "zod"
 import { isAfter } from "date-fns"
@@ -56,10 +56,10 @@ export function EditTodoDialog({ todo, refreshTodos, children }: EditTodoDialogP
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({})
 
   const resetForm = useCallback(() => {
-    setTitle(todo.title)
-    setDetails(todo.body || '')
-    if (todo.due_date) {
-      const dueDate = new Date(todo.due_date)
+    setTitle(todo.title.value)
+    setDetails(todo.body.value || '')
+    if (todo.due_date.value) {
+      const dueDate = new Date(todo.due_date.value)
       setDate(dueDate)
       setTime(formatTimeFromDate(dueDate))
     }
@@ -115,17 +115,20 @@ export function EditTodoDialog({ todo, refreshTodos, children }: EditTodoDialogP
     setError('')
 
     try {
-      const todoData: CreateTodoRequest = {
+      // create TodoEntity with updated data
+      const updatedTodoData = {
+        id: todo.id.value,
+        user_id: todo.user_id.value,
         title: title.trim(),
-        due_date: combineDateAndTime(date!, time)
+        body: details.trim() || undefined,
+        due_date: combineDateAndTime(date!, time),
+        completed_at: todo.completed_at.value,
+        created_at: todo.created_at,
+        updated_at: todo.updated_at
       }
       
-      // only include body if details are provided
-      if (details.trim()) {
-        todoData.body = details.trim()
-      }
-      
-      await updateTodo(todo.id, todoData)
+      const updatedTodoEntity = new TodoEntity(updatedTodoData)
+      await updateTodo(todo.id.value, updatedTodoEntity)
 
       // success - close dialog and refresh todos
       setDialogOpen(false)

@@ -20,7 +20,7 @@ import {
   } from "@/components/ui/popover"
   import { Calendar } from "@/components/ui/calendar"
 import { createTodo } from "@/features/todos/repository/todo-repo"
-import type { CreateTodoRequest } from "@/features/todos/entity/todo"
+import { CreateTodoEntity } from "@/features/todos/entity/todo"
 import { combineDateAndTime } from "@/features/todos/utils/time-format"
 import { z } from "zod"
 import { isAfter } from "date-fns"
@@ -99,17 +99,15 @@ export function CreateTodoDialog({ refreshTodos }: { refreshTodos: () => void })
     setError('')
 
     try {
-      const todoData: CreateTodoRequest = {
+      // create TodoEntity from form data - repo will convert to API format
+      const requestData = {
         title: title.trim(),
+        body: details.trim() || undefined,
         due_date: combineDateAndTime(date!, time)
       }
       
-      // only include body if details are provided
-      if (details.trim()) {
-        todoData.body = details.trim()
-      }
-      
-      await createTodo(todoData)
+      const createTodoEntity = new CreateTodoEntity(requestData)
+      await createTodo(createTodoEntity)
 
       // success - reset form and close dialog
       resetForm()
