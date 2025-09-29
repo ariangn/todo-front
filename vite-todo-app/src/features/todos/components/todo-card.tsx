@@ -16,7 +16,7 @@ interface TodoCardProps {
 export function TodoCard({ todo, refreshTodos, onToggleStatus, isToggling = false }: TodoCardProps) {
   const handleToggleStatus = async (checked: boolean) => {
     try {
-      onToggleStatus(todo.id.value, checked)
+      onToggleStatus(todo.id, checked)
       console.log(`Task ${checked ? 'completed' : 'marked as incomplete'}`)
     } catch (error) {
       console.error('Failed to toggle task status:', error)
@@ -25,7 +25,7 @@ export function TodoCard({ todo, refreshTodos, onToggleStatus, isToggling = fals
 
   const handleDuplicate = async () => {
     try {
-      await duplicateTodo(todo.id.value)
+      await duplicateTodo(todo.id)
       refreshTodos()
       console.log('Task duplicated successfully')
     } catch (error) {
@@ -54,7 +54,7 @@ export function TodoCard({ todo, refreshTodos, onToggleStatus, isToggling = fals
               <div className="flex-1">
                 <div className="flex items-center gap-2">
                   <CardTitle className={`text-lg font-semibold ${todo.isCompleted ? 'line-through text-gray-500' : 'text-gray-900'}`}>
-                    {todo.title.value}
+                    {todo.title}
                   </CardTitle>
                   {/* edit button */}
                   <EditTodoDialog todo={todo} refreshTodos={refreshTodos}>
@@ -72,16 +72,16 @@ export function TodoCard({ todo, refreshTodos, onToggleStatus, isToggling = fals
                     <CopyPlus className="h-3 w-3" />
                   </div>
                 </div>
-                {todo.body.value && (
+                {todo.body && (
                   <CardDescription className={`mt-2 text-sm ${todo.isCompleted ? 'line-through text-gray-400' : 'text-gray-600'}`}>
-                    {todo.body.value}
+                    {todo.body}
                   </CardDescription>
                 )}
                 <div className="flex gap-4 mt-3 text-xs">
-                  {todo.due_date.value && (
+                  {todo.dueDate && (
                     <span className={`flex items-center gap-1 ${dueDateColor}`}>
                       <span className="font-medium">Due:</span>
-                      {new Date(todo.due_date.value).toLocaleDateString()} {new Date(todo.due_date.value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(todo.dueDate).toLocaleDateString()} {new Date(todo.dueDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   )}
                   <span className="flex items-center gap-1 text-gray-500">

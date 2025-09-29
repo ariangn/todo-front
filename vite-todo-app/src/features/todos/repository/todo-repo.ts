@@ -1,30 +1,26 @@
 import { apiRequest } from '@/lib/utils'
-import type { TodoData, TodoFilters } from '../entity/todo'
-import { TodoEntity, CreateTodoEntity } from '../entity/todo'
+import type { TodoData, TodoFilters, CreateTodoRequest } from '../entity/todo'
+import { TodoEntity } from '../entity/todo'
 
 export const todoEntityToJSON = (todo: TodoEntity): TodoData => {
   return {
-    id: todo.id.value,
-    user_id: todo.user_id.value,
-    title: todo.title.value,
-    body: todo.body.value,
-    due_date: todo.due_date.value,
-    completed_at: todo.completed_at.value,
+    id: todo.id,
+    user_id: todo.userId,
+    title: todo.title,
+    body: todo.body,
+    due_date: todo.dueDate,
+    completed_at: todo.completedAt,
     created_at: todo.created_at,
     updated_at: todo.updated_at
   }
 }
 
-export const createTodo = async (todo: CreateTodoEntity): Promise<TodoEntity> => {
-  const requestBody = {
-    title: todo.title.value,
-    body: todo.body.value,
-    due_date: todo.due_date.value
-  }
-
+export const createTodo = async (requestData: CreateTodoRequest): Promise<TodoEntity> => {
+  const validatedData = TodoEntity.validateRequest(requestData)
+  
   const response = await apiRequest('/todos', {
     method: 'POST',
-    body: JSON.stringify(requestBody)
+    body: JSON.stringify(validatedData)
   })
 
   if (!response.ok) {
@@ -66,9 +62,9 @@ export const getTodos = async (filters?: TodoFilters): Promise<TodoEntity[]> => 
 
 export const updateTodo = async (id: string, todo: TodoEntity): Promise<TodoEntity> => {
   const requestBody = {
-    title: todo.title.value,
-    body: todo.body.value,
-    due_date: todo.due_date.value
+    title: todo.title,
+    body: todo.body,
+    due_date: todo.dueDate
   }
 
   const response = await apiRequest(`/todos/${id}`, {

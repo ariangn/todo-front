@@ -56,10 +56,10 @@ export function EditTodoDialog({ todo, refreshTodos, children }: EditTodoDialogP
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({})
 
   const resetForm = useCallback(() => {
-    setTitle(todo.title.value)
-    setDetails(todo.body.value || '')
-    if (todo.due_date.value) {
-      const dueDate = new Date(todo.due_date.value)
+    setTitle(todo.title)
+    setDetails(todo.body || '')
+    if (todo.dueDate) {
+      const dueDate = new Date(todo.dueDate)
       setDate(dueDate)
       setTime(formatTimeFromDate(dueDate))
     }
@@ -117,18 +117,18 @@ export function EditTodoDialog({ todo, refreshTodos, children }: EditTodoDialogP
     try {
       // create TodoEntity with updated data
       const updatedTodoData = {
-        id: todo.id.value,
-        user_id: todo.user_id.value,
+        id: todo.id,
+        user_id: todo.userId,
         title: title.trim(),
         body: details.trim() || undefined,
         due_date: combineDateAndTime(date!, time),
-        completed_at: todo.completed_at.value,
+        completed_at: todo.completedAt,
         created_at: todo.created_at,
         updated_at: todo.updated_at
       }
       
       const updatedTodoEntity = new TodoEntity(updatedTodoData)
-      await updateTodo(todo.id.value, updatedTodoEntity)
+      await updateTodo(todo.id, updatedTodoEntity)
 
       // success - close dialog and refresh todos
       setDialogOpen(false)

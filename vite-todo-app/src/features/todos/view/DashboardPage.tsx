@@ -82,24 +82,24 @@ export default function DashboardPage() {
           }
           
           // second priority: due date (earliest first)
-          if (a.due_date.value && b.due_date.value) {
-            return new Date(a.due_date.value).getTime() - new Date(b.due_date.value).getTime()
+          if (a.dueDate && b.dueDate) {
+            return new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()
           }
           
           // handle tasks without due dates
-          if (!a.due_date.value && !b.due_date.value) return 0
-          if (!a.due_date.value) return 1
-          if (!b.due_date.value) return -1
+          if (!a.dueDate && !b.dueDate) return 0
+          if (!a.dueDate) return 1
+          if (!b.dueDate) return -1
           
           return 0
         })
       
       case 'due_date':
         return sorted.sort((a, b) => {
-          if (!a.due_date.value && !b.due_date.value) return 0
-          if (!a.due_date.value) return 1
-          if (!b.due_date.value) return -1
-          return new Date(a.due_date.value).getTime() - new Date(b.due_date.value).getTime()
+          if (!a.dueDate && !b.dueDate) return 0
+          if (!a.dueDate) return 1
+          if (!b.dueDate) return -1
+          return new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()
         })
       
       case 'last_updated':
@@ -121,7 +121,7 @@ export default function DashboardPage() {
   const updateTodoOptimistically = (todoId: string, updates: { completed_at?: string | undefined; updated_at?: string }) => {
     setTodos(prevTodos => 
       prevTodos.map(todo => {
-        if (todo.id.value === todoId) {
+        if (todo.id === todoId) {
           const updatedData = todoEntityToJSON(todo)
           
           // Apply updates
@@ -146,7 +146,7 @@ export default function DashboardPage() {
       return
     }
 
-    const todo = todos.find(t => t.id.value === todoId)
+    const todo = todos.find(t => t.id === todoId)
     if (!todo) return
 
     setTogglingTodos(prev => new Set(prev).add(todoId))
@@ -162,14 +162,14 @@ export default function DashboardPage() {
       // Update the todo list with the actual response from the server
       setTodos(prevTodos => 
         prevTodos.map(t => 
-          t.id.value === todoId ? updatedTodo : t
+          t.id === todoId ? updatedTodo : t
         )
       )
     } catch (error) {
       console.error('Failed to toggle task status:', error)
       // revert optimistic update on error
       updateTodoOptimistically(todoId, {
-        completed_at: newStatus ? undefined : todo.completed_at.value
+        completed_at: newStatus ? undefined : todo.completedAt
       })
       // show error message to user
       alert('Failed to update task status. Please try again.')

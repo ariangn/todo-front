@@ -38,12 +38,12 @@ export function ScrollableTodos({ todos, refreshTodos, onToggleStatus, togglingT
         ) : (
           <div ref={parent} className="space-y-3 pr-4">
             {todos.map((todo) => (
-              <div key={todo.id.value}>
-                <TodoCard 
+              <div key={todo.id}>
+                <TodoCard
                   todo={todo}
                   refreshTodos={refreshTodos}
                   onToggleStatus={onToggleStatus}
-                  isToggling={togglingTodos.has(todo.id.value)}
+                  isToggling={togglingTodos.has(todo.id)}
                 />
               </div>
             ))}

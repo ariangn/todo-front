@@ -29,10 +29,10 @@ export function DeleteTodoDialog({ todo, refreshTodos, children }: DeleteTodoDia
     setError(null)
 
     try {
-      await deleteTodo(todo.id.value)
+      await deleteTodo(todo.id)
       refreshTodos()
       toast("Task deleted successfully", {
-        description: `"${todo.title.value}" has been permanently removed`,
+        description: `"${todo.title}" has been permanently removed`,
       })
     } catch (error) {
       if (error instanceof Error) {

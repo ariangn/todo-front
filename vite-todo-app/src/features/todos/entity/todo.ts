@@ -1,4 +1,4 @@
-import { Title, Body, DueDate, CompletedAt, TodoID, UserID } from './value-objects'
+import { String50, String200, FutureDate, PastDate, StringID } from './value-objects'
 
 export interface TodoData {
   id: string
@@ -17,52 +17,78 @@ export interface CreateTodoRequest {
   due_date?: string
 }
 
-// for creation - doesn't require id fields gen by backend
-export class CreateTodoEntity {
-  public readonly title: Title
-  public readonly body: Body
-  public readonly due_date: DueDate
-
-  constructor(data: CreateTodoRequest) {
-    this.title = new Title(data.title)
-    this.body = new Body(data.body)
-    this.due_date = new DueDate(data.due_date)
-  }
-}
-
 export class TodoEntity {
-  public readonly id: TodoID
-  public readonly user_id: UserID
-  public readonly title: Title
-  public readonly body: Body
-  public readonly due_date: DueDate
-  public readonly completed_at: CompletedAt
+  private readonly _id: StringID
+  private readonly _user_id: StringID
+  private readonly _title: String50
+  private readonly _body: String200
+  private readonly _due_date: FutureDate
+  private readonly _completed_at: PastDate
   public readonly created_at: string
   public readonly updated_at: string
 
   constructor(data: TodoData) {
-    this.id = new TodoID(data.id)
-    this.user_id = new UserID(data.user_id)
-    this.title = new Title(data.title)
-    this.body = new Body(data.body)
-    this.due_date = DueDate.fromExisting(data.due_date)
-    this.completed_at = new CompletedAt(data.completed_at)
+    this._id = new StringID(data.id)
+    this._user_id = new StringID(data.user_id)
+    this._title = new String50(data.title)
+    this._body = new String200(data.body)
+    this._due_date = FutureDate.fromExisting(data.due_date)
+    this._completed_at = new PastDate(data.completed_at)
     this.created_at = data.created_at
     this.updated_at = data.updated_at
   }
 
+  // Convenience getters that return the string values directly
+  get id(): string {
+    return this._id.value
+  }
+
+  get userId(): string {
+    return this._user_id.value
+  }
+
+  get title(): string {
+    return this._title.value
+  }
+
+  get body(): string | undefined {
+    return this._body.value
+  }
+
+  get dueDate(): string | undefined {
+    return this._due_date.value
+  }
+
+  get completedAt(): string | undefined {
+    return this._completed_at.value
+  }
+
   get isCompleted(): boolean {
-    return !!this.completed_at.value
+    return !!this._completed_at.value
   }
 
   get isOverdue(): boolean {
-    if (!this.due_date.value || this.isCompleted) return false
-    return new Date(this.due_date.value) < new Date()
+    if (!this._due_date.value || this.isCompleted) return false
+    return new Date(this._due_date.value) < new Date()
   }
 
 
   static fromJSON(data: TodoData): TodoEntity {
     return new TodoEntity(data)
+  }
+
+  // validate request data using vo
+  static validateRequest(requestData: CreateTodoRequest): CreateTodoRequest {
+    const title = new String50(requestData.title)
+    const body = new String200(requestData.body)
+    const dueDate = new FutureDate(requestData.due_date)
+    
+    // return validated data
+    return {
+      title: title.value,
+      body: body.value,
+      due_date: dueDate.value
+    }
   }
 }
 

@@ -20,7 +20,6 @@ import {
   } from "@/components/ui/popover"
   import { Calendar } from "@/components/ui/calendar"
 import { createTodo } from "@/features/todos/repository/todo-repo"
-import { CreateTodoEntity } from "@/features/todos/entity/todo"
 import { combineDateAndTime } from "@/features/todos/utils/time-format"
 import { z } from "zod"
 import { isAfter } from "date-fns"
@@ -106,8 +105,7 @@ export function CreateTodoDialog({ refreshTodos }: { refreshTodos: () => void })
         due_date: combineDateAndTime(date!, time)
       }
       
-      const createTodoEntity = new CreateTodoEntity(requestData)
-      await createTodo(createTodoEntity)
+      await createTodo(requestData)
 
       // success - reset form and close dialog
       resetForm()
